@@ -1,9 +1,12 @@
 import { NavLink } from 'react-router-dom';
 import { BookMarked } from 'lucide-react';
+import { useLibraryStore } from '../../features/manage-library';
 
 export function Header() {
+  const totalSaved = useLibraryStore((s) => Object.keys(s.entries).length);
+
   const linkClass = ({ isActive }: { isActive: boolean }) =>
-    `text-sm transition-colors ${
+    `inline-flex items-center gap-1.5 text-sm transition-colors ${
       isActive ? 'font-medium text-zinc-900' : 'text-zinc-500 hover:text-zinc-900'
     }`;
 
@@ -20,7 +23,12 @@ export function Header() {
             Explore
           </NavLink>
           <NavLink to="/library" className={linkClass}>
-            My Library
+            <span>My Library</span>
+            {totalSaved > 0 && (
+              <span className="rounded-full bg-zinc-200/80 px-1.5 py-0.5 text-[11px] font-medium leading-none text-zinc-800">
+                {totalSaved}
+              </span>
+            )}
           </NavLink>
           <NavLink to="/collections" className={linkClass}>
             Shelves

@@ -1,6 +1,7 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, BookOpen, Calendar, Hash } from 'lucide-react';
-import { AuthorSection, useBookDetailsQuery } from '../../entities/book';
+import { AuthorSection, useAuthorDetailsQuery, useBookDetailsQuery } from '../../entities/book';
+import { BookLibraryForm } from '../../features/manage-library';
 import { Badge, Button, ErrorState } from '../../shared/ui';
 
 function BookDetailsSkeleton() {
@@ -28,6 +29,7 @@ export default function BookDetailsPage() {
   const { workId } = useParams<{ workId: string }>();
   const navigate = useNavigate();
   const { data: book, isLoading, isError, error, refetch } = useBookDetailsQuery(workId);
+  const { data: author } = useAuthorDetailsQuery(book?.authorKey);
 
   if (isLoading) {
     return <BookDetailsSkeleton />;
@@ -138,6 +140,13 @@ export default function BookDetailsPage() {
           </div>
         </div>
       </article>
+
+      <BookLibraryForm
+        workId={book.id}
+        title={book.title}
+        authors={author ? [author.name] : ['Unknown Author']}
+        coverUrl={book.coverUrl}
+      />
 
       <AuthorSection authorKey={book.authorKey} currentWorkId={book.id} />
     </div>
