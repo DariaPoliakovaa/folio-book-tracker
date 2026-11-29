@@ -1,10 +1,39 @@
-import { BookCard, useBooksQuery } from '../../entities/book';
+import { Link } from 'react-router-dom';
+import { Bookmark, Check } from 'lucide-react';
+import { BookCard, useBooksQuery, type Book } from '../../entities/book';
 import { BookSearchBar, Pagination, useBookSearchParams } from '../../features/book-search';
+import {
+  useLibraryStore,
+  useSaveLibraryEntryMutation,
+  type ReadingStatus,
+} from '../../features/manage-library';
 import { Button, CardSkeleton, EmptyState, ErrorState } from '../../shared/ui';
+
+const STATUS_BADGE_TEXT: Record<ReadingStatus, string> = {
+  want_to_read: 'Want to Read',
+  reading: 'Reading',
+  completed: 'Completed',
+};
 
 export default function CatalogPage() {
   const { params, updateParams, resetParams } = useBookSearchParams();
   const { data, isLoading, isError, error, refetch, isFetching } = useBooksQuery(params);
+
+  const entries = useLibraryStore((s) => s.entries);
+  const saveMutation = useSaveLibraryEntryMutation();
+
+  const handleQuickSave = (book: Book) => {
+    saveMutation.mutate({
+      workId: book.id,
+      title: book.title,
+      authors: book.authors,
+      coverUrl: book.coverUrl,
+      status: 'want_to_read',
+      pagesRead: 0,
+      notes: '',
+      updatedAt: new Date().toISOString(),
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -61,9 +90,42 @@ export default function CatalogPage() {
               isFetching ? 'opacity-65' : 'opacity-100'
             }`}
           >
-            {data.items.map((book) => (
-              <BookCard key={book.id} book={book} />
-            ))}
+            {data.items.map((book) => {
+              const savedEntry = entries[book.id];
+              const isSavingThis =
+                saveMutation.isPending && saveMutation.variables?.workId === book.id;
+
+              return (
+                <BookCard
+                  key={book.id}
+                  book={book}
+                  actionSlot={
+                    savedEntry ? (
+                      <Link to={`/books/${book.id}`} className="block">
+                        <Button variant="secondary" size="sm" className="w-full justify-between">
+                          <span className="inline-flex items-center gap-1.5">
+                            <Check className="h-3.5 w-3.5" />
+                            {STATUS_BADGE_TEXT[savedEntry.status]}
+                          </span>
+                          <span className="text-[11px] text-zinc-400">Edit</span>
+                        </Button>
+                      </Link>
+                    ) : (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        className="w-full"
+                        isLoading={isSavingThis}
+                        onClick={() => handleQuickSave(book)}
+                      >
+                        <Bookmark className="h-3.5 w-3.5" />
+                        Save to Library
+                      </Button>
+                    )
+                  }
+                />
+              );
+            })}
           </div>
 
           <Pagination
