@@ -16,3 +16,4 @@ export type {
   BookSortOption,
 } from './model/types';
 export { BookCard } from './ui/BookCard';
+export { AuthorSection } from './ui/AuthorSection';
