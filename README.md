@@ -3,7 +3,7 @@
 A minimalist single-page application (SPA) for discovering books, inspecting author bibliographies, and curating a personal reading library with custom shelves and progress logs.
 
 - **Subject Domain (Variant 13 → Theme #3):** Book Tracker — book catalog, search, filtering, sorting, book & author details, reading statuses, and personal library management.
-- **Live Demo:** `[Pending deployment — will be updated right after Vercel deploy]`
+- **Live Demo:** [https://folio-book-tracker.vercel.app]
 
 ---
 
