@@ -34,3 +34,10 @@ src/
 - **Repository Pattern:** All HTTP requests and external Open Library API mappings are isolated inside `src/entities/book/api/bookRepository.ts`, keeping UI components decoupled from raw API formats.
 - **Server State:** Catalog search, pagination, book details, and author profiles are cached and synchronized via **TanStack Query**.
 - **Client State:** User reading statuses, ratings, page progress, personal notes, and custom shelves are managed via **Zustand** and persisted in `localStorage`.
+
+## How to Run Locally
+
+```bash
+npm install
+npm run dev
+```
